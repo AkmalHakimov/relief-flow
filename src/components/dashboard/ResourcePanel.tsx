@@ -1,9 +1,22 @@
 'use client';
 
 import { X, Phone, Clock, MapPin, Shield, ExternalLink, Navigation } from 'lucide-react';
-import { Resource, CATEGORY_COLORS, FILTER_CATEGORIES } from '@/lib/mock-data';
-import { StatusBadge } from '@/components/ui/Badge';
-import { Button } from '@/components/ui/Button';
+import { Resource, CATEGORY_COLORS, FILTER_CATEGORIES, STATUS_LABELS } from '@/lib/mock-data';
+import { clsx } from 'clsx';
+
+const STATUS_DOT: Record<string, string> = {
+  open:    'bg-emerald-400',
+  limited: 'bg-amber-400',
+  closed:  'bg-gray-500',
+  full:    'bg-red-400',
+};
+
+const STATUS_TEXT: Record<string, string> = {
+  open:    'text-emerald-400',
+  limited: 'text-amber-400',
+  closed:  'text-gray-500',
+  full:    'text-red-400',
+};
 
 interface ResourcePanelProps {
   resource: Resource;
@@ -20,36 +33,40 @@ export function ResourcePanel({ resource, onClose }: ResourcePanelProps) {
       : null;
 
   return (
-    <div className="h-full flex flex-col bg-[#12141c] overflow-hidden">
+    <div className="h-full flex flex-col bg-[#0d0f18] overflow-hidden">
+      {/* Color bar */}
+      <div className="h-[3px]" style={{ backgroundColor: color }} />
+
       {/* Header */}
-      <div
-        className="p-5 border-b border-white/8"
-        style={{ borderTop: `3px solid ${color}` }}
-      >
+      <div className="px-5 py-4 border-b border-white/[0.06]">
         <div className="flex items-start justify-between gap-3">
-          <div className="flex items-start gap-3">
-            <div
-              className="w-10 h-10 rounded-xl flex items-center justify-center text-xl shrink-0"
-              style={{ backgroundColor: `${color}20`, border: `1px solid ${color}40` }}
-            >
-              {cat?.emoji}
-            </div>
-            <div>
-              <h2 className="text-base font-bold text-white leading-tight">{resource.name}</h2>
-              <div className="flex items-center gap-2 mt-1">
-                <StatusBadge status={resource.status} />
-                {resource.verifiedBy && (
-                  <span className="flex items-center gap-1 text-xs text-emerald-400">
-                    <Shield className="w-3 h-3" />
+          <div className="flex-1 min-w-0">
+            <div className="flex items-center gap-2 mb-2">
+              <span className="text-[10px] font-bold uppercase tracking-widest" style={{ color: `${color}cc` }}>
+                {cat?.label}
+              </span>
+              <span className="text-gray-700">·</span>
+              <div className="flex items-center gap-1">
+                <span className={clsx('w-1.5 h-1.5 rounded-full', STATUS_DOT[resource.status])} />
+                <span className={clsx('text-[10px] font-semibold uppercase tracking-wide', STATUS_TEXT[resource.status])}>
+                  {STATUS_LABELS[resource.status]}
+                </span>
+              </div>
+              {resource.verifiedBy && (
+                <>
+                  <span className="text-gray-700">·</span>
+                  <span className="flex items-center gap-1 text-[10px] text-emerald-500/80">
+                    <Shield className="w-2.5 h-2.5" />
                     {resource.verifiedBy}
                   </span>
-                )}
-              </div>
+                </>
+              )}
             </div>
+            <h2 className="text-[15px] font-semibold text-white leading-snug">{resource.name}</h2>
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 rounded-lg hover:bg-white/10 text-gray-400 hover:text-white transition-colors shrink-0"
+            className="shrink-0 p-1.5 rounded-md text-gray-600 hover:text-gray-300 hover:bg-white/8 transition-colors"
           >
             <X className="w-4 h-4" />
           </button>
@@ -57,79 +74,72 @@ export function ResourcePanel({ resource, onClose }: ResourcePanelProps) {
       </div>
 
       {/* Scrollable content */}
-      <div className="flex-1 overflow-y-auto p-5 space-y-5">
-        {/* Quick info */}
-        <div className="space-y-2.5">
-          <div className="flex items-center gap-3 text-sm">
-            <MapPin className="w-4 h-4 text-gray-400 shrink-0" />
-            <span className="text-gray-200">
-              {resource.address}, {resource.city}
+      <div className="flex-1 overflow-y-auto">
+        {/* Contact info */}
+        <div className="px-5 py-4 border-b border-white/[0.06] space-y-2.5">
+          <div className="flex items-start gap-3 text-[13px]">
+            <MapPin className="w-3.5 h-3.5 text-gray-600 shrink-0 mt-0.5" />
+            <span className="text-gray-300 leading-relaxed">
+              {resource.address}<br />
+              <span className="text-gray-500">{resource.city}</span>
             </span>
           </div>
-          <div className="flex items-center gap-3 text-sm">
-            <Clock className="w-4 h-4 text-gray-400 shrink-0" />
-            <span className="text-gray-200">{resource.hours}</span>
+          <div className="flex items-center gap-3 text-[13px]">
+            <Clock className="w-3.5 h-3.5 text-gray-600 shrink-0" />
+            <span className="text-gray-300">{resource.hours}</span>
           </div>
           {resource.phone && (
-            <div className="flex items-center gap-3 text-sm">
-              <Phone className="w-4 h-4 text-gray-400 shrink-0" />
+            <div className="flex items-center gap-3 text-[13px]">
+              <Phone className="w-3.5 h-3.5 text-gray-600 shrink-0" />
               <a
                 href={`tel:${resource.phone}`}
-                className="text-orange-400 hover:text-orange-300 transition-colors"
+                className="text-orange-400 hover:text-orange-300 transition-colors font-medium"
               >
                 {resource.phone}
               </a>
             </div>
           )}
-          <div className="flex items-center gap-3 text-sm">
-            <Navigation className="w-4 h-4 text-gray-400 shrink-0" />
-            <span className="text-gray-400">{resource.distance} away</span>
-          </div>
         </div>
 
         {/* Occupancy */}
         {occupancyPct !== null && (
-          <div className="bg-white/5 rounded-xl p-4">
-            <div className="flex justify-between items-center mb-2">
-              <span className="text-sm font-medium text-gray-300">Current Occupancy</span>
-              <span className="text-sm font-bold text-white">
-                {resource.currentOccupancy} / {resource.capacity}
+          <div className="px-5 py-4 border-b border-white/[0.06]">
+            <div className="flex justify-between items-baseline mb-2">
+              <span className="text-[10px] font-semibold uppercase tracking-widest text-gray-600">Occupancy</span>
+              <span className="text-[13px] font-semibold text-white tabular-nums">
+                {resource.currentOccupancy} <span className="text-gray-600 font-normal">/ {resource.capacity}</span>
               </span>
             </div>
-            <div className="h-2 bg-white/10 rounded-full overflow-hidden">
+            <div className="h-1.5 bg-white/[0.07] rounded-full overflow-hidden">
               <div
                 className="h-full rounded-full transition-all"
                 style={{
                   width: `${occupancyPct}%`,
                   backgroundColor:
-                    occupancyPct > 90 ? '#EF4444' : occupancyPct > 70 ? '#F59E0B' : '#10B981',
+                    occupancyPct > 90 ? '#F05252' : occupancyPct > 70 ? '#F5A524' : '#34D399',
                 }}
               />
             </div>
-            <p className="text-xs text-gray-500 mt-1.5">
-              {100 - occupancyPct}% capacity remaining
+            <p className="text-[11px] text-gray-600 mt-1.5">
+              {resource.capacity! - resource.currentOccupancy!} spaces available ({100 - occupancyPct}%)
             </p>
           </div>
         )}
 
         {/* Description */}
-        <div>
-          <h3 className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">
-            About
-          </h3>
-          <p className="text-sm text-gray-300 leading-relaxed">{resource.description}</p>
+        <div className="px-5 py-4 border-b border-white/[0.06]">
+          <p className="text-[10px] font-semibold uppercase tracking-widest text-gray-600 mb-2">About</p>
+          <p className="text-[13px] text-gray-300 leading-relaxed">{resource.description}</p>
         </div>
 
         {/* Services */}
-        <div>
-          <h3 className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">
-            Available Services
-          </h3>
-          <div className="flex flex-wrap gap-2">
+        <div className="px-5 py-4 border-b border-white/[0.06]">
+          <p className="text-[10px] font-semibold uppercase tracking-widest text-gray-600 mb-3">Available Services</p>
+          <div className="flex flex-wrap gap-1.5">
             {resource.services.map((service) => (
               <span
                 key={service}
-                className="text-xs px-2.5 py-1 rounded-full bg-white/8 text-gray-300 border border-white/10"
+                className="text-[11px] px-2 py-0.5 rounded border border-white/[0.08] bg-white/[0.04] text-gray-400"
               >
                 {service}
               </span>
@@ -138,21 +148,21 @@ export function ResourcePanel({ resource, onClose }: ResourcePanelProps) {
         </div>
 
         {/* Last updated */}
-        <p className="text-xs text-gray-600">
-          Last updated {resource.lastUpdated}
-        </p>
+        <div className="px-5 py-3">
+          <p className="text-[11px] text-gray-700">Last updated {resource.lastUpdated}</p>
+        </div>
       </div>
 
       {/* Actions */}
-      <div className="p-4 border-t border-white/8 space-y-2">
-        <Button variant="primary" className="w-full">
-          <Navigation className="w-4 h-4" />
+      <div className="px-4 py-3 border-t border-white/[0.06] flex gap-2">
+        <button className="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-md bg-orange-500/90 hover:bg-orange-500 text-white text-[13px] font-semibold transition-colors">
+          <Navigation className="w-3.5 h-3.5" />
           Get Directions
-        </Button>
-        <Button variant="secondary" className="w-full">
-          <ExternalLink className="w-4 h-4" />
-          Share Location
-        </Button>
+        </button>
+        <button className="flex items-center justify-center gap-1.5 px-3 py-2 rounded-md border border-white/10 hover:bg-white/5 text-gray-400 hover:text-white text-[13px] font-medium transition-colors">
+          <ExternalLink className="w-3.5 h-3.5" />
+          Share
+        </button>
       </div>
     </div>
   );

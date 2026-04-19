@@ -1,25 +1,27 @@
 'use client';
 
 import { useState } from 'react';
-import { Heart, CheckCircle } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { Radio } from 'lucide-react';
 import { OnboardingShell } from '@/components/ui/OnboardingShell';
 import { Label, Input, Select, Textarea, Checkbox } from '@/components/ui/FormField';
-import { Button } from '@/components/ui/Button';
 
 const SERVICE_OPTIONS = [
-  { id: 'shelter', label: 'Emergency Shelter', description: 'Operate or manage shelter facilities' },
-  { id: 'food', label: 'Food Distribution', description: 'Meals, groceries, or food banks' },
-  { id: 'medical', label: 'Medical / Health', description: 'First aid, clinics, mental health' },
-  { id: 'water', label: 'Water & Sanitation', description: 'Clean water and hygiene supplies' },
-  { id: 'transport', label: 'Transportation', description: 'Evacuation and logistics' },
-  { id: 'coordination', label: 'Response Coordination', description: 'Command, logistics, communications' },
-  { id: 'volunteer-mgmt', label: 'Volunteer Management', description: 'Recruit, train, and deploy volunteers' },
-  { id: 'donations', label: 'Donations Processing', description: 'Collect and distribute donated goods' },
+  { id: 'shelter',       label: 'Emergency Shelter',       description: 'Operate or manage displacement centres' },
+  { id: 'food',          label: 'Food Distribution',       description: 'Meals, rations, or nutrition programmes' },
+  { id: 'medical',       label: 'Medical / Health',        description: 'First aid, clinics, or mental health support' },
+  { id: 'water',         label: 'Water & Sanitation',      description: 'Clean water supply and hygiene kits' },
+  { id: 'transport',     label: 'Transportation',          description: 'Evacuation corridors and convoy operations' },
+  { id: 'coordination',  label: 'Response Coordination',   description: 'Command, logistics, or communications' },
+  { id: 'protection',    label: 'Protection Services',     description: 'Child protection, GBV response, legal aid' },
+  { id: 'information',   label: 'Information Management',  description: 'Situation reporting, 4Ws, needs assessments' },
 ];
 
-export default function OrganizationOnboardingPage() {
-  const [submitted, setSubmitted] = useState(false);
+export default function ResponseCoordinatorPage() {
+  const router = useRouter();
+  const [submitting, setSubmitting] = useState(false);
   const [services, setServices] = useState<Set<string>>(new Set());
+  const [verified, setVerified] = useState(false);
 
   const toggle = (id: string) => {
     setServices((prev) => {
@@ -29,85 +31,79 @@ export default function OrganizationOnboardingPage() {
     });
   };
 
-  if (submitted) {
-    return (
-      <div className="flex-1 overflow-y-auto flex items-center justify-center px-6">
-        <div className="text-center max-w-md">
-          <div className="w-16 h-16 rounded-full bg-emerald-500/20 flex items-center justify-center mx-auto mb-4">
-            <CheckCircle className="w-8 h-8 text-emerald-400" />
-          </div>
-          <h2 className="text-2xl font-bold text-white mb-2">Application submitted!</h2>
-          <p className="text-gray-400 text-sm leading-relaxed">
-            Your organization application is under review. Once approved, your resources will appear
-            on the ReliefMap dashboard and be visible to the public. Expect a response within 12
-            hours during active emergencies.
-          </p>
-          <Button variant="primary" className="mt-6" onClick={() => (window.location.href = '/')}>
-            Back to Map
-          </Button>
-        </div>
-      </div>
-    );
-  }
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!verified) return;
+    setSubmitting(true);
+    await new Promise((r) => setTimeout(r, 900));
+    router.push('/?role=coordinator');
+  };
 
   return (
     <OnboardingShell
-      title="Organization Onboarding"
-      subtitle="List your relief organization to connect with volunteers, coordinate resources, and be discoverable by people in need."
-      icon={<Heart className="w-7 h-7" />}
-      iconColor="#10B981"
-      iconBg="#10B98120"
+      title="Response Coordinator"
+      subtitle="Connect your organization to the coordination network to manage incoming needs, monitor active providers, and direct field operations."
+      icon={<Radio className="w-7 h-7" />}
+      iconColor="#A78BFA"
+      iconBg="#A78BFA20"
     >
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          setSubmitted(true);
-        }}
-        className="space-y-6"
-      >
-        {/* Org info */}
+      <form onSubmit={handleSubmit} className="space-y-6">
+        {/* Organization */}
         <div>
-          <h3 className="text-sm font-semibold text-gray-300 uppercase tracking-wider mb-4">
-            Organization Details
+          <h3 className="text-[11px] font-semibold text-gray-500 uppercase tracking-widest mb-4">
+            Organization
           </h3>
           <div className="space-y-4">
             <div>
               <Label htmlFor="orgName" required>Organization Name</Label>
-              <Input id="orgName" type="text" placeholder="Bay Area Relief Network" required />
+              <Input id="orgName" type="text" placeholder="e.g. OCHA DRC, MSF, Save the Children" required />
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div>
                 <Label htmlFor="orgType" required>Organization Type</Label>
                 <Select id="orgType" required>
                   <option value="">Select type</option>
-                  <option>501(c)(3) Nonprofit</option>
-                  <option>Government Agency</option>
-                  <option>Faith-based Organization</option>
-                  <option>Community Group</option>
-                  <option>Mutual Aid Network</option>
+                  <option>UN Agency</option>
+                  <option>International NGO</option>
+                  <option>National NGO</option>
+                  <option>Government / Civil Protection</option>
+                  <option>Cluster Lead Agency</option>
                   <option>Other</option>
                 </Select>
               </div>
               <div>
-                <Label htmlFor="ein">EIN / Tax ID</Label>
-                <Input id="ein" type="text" placeholder="XX-XXXXXXX" />
+                <Label htmlFor="cluster">Cluster / Sector</Label>
+                <Select id="cluster">
+                  <option value="">Select</option>
+                  <option>Health</option>
+                  <option>Nutrition</option>
+                  <option>Shelter / NFI</option>
+                  <option>WASH</option>
+                  <option>Food Security</option>
+                  <option>Protection</option>
+                  <option>Logistics</option>
+                  <option>Emergency Telecommunications</option>
+                  <option>Education</option>
+                  <option>CCCM</option>
+                  <option>Multi-Sector</option>
+                </Select>
               </div>
             </div>
             <div>
-              <Label htmlFor="orgWebsite">Website</Label>
-              <Input id="orgWebsite" type="url" placeholder="https://yourorg.org" />
+              <Label htmlFor="orgWebsite">Website / ReliefWeb Profile</Label>
+              <Input id="orgWebsite" type="url" placeholder="https://..." />
             </div>
             <div>
-              <Label htmlFor="orgAddress" required>Primary Address</Label>
-              <Input id="orgAddress" type="text" placeholder="456 Relief Way, Oakland, CA 94601" required />
+              <Label htmlFor="orgAddress" required>Operational Base — Kinshasa</Label>
+              <Input id="orgAddress" type="text" placeholder="Avenue, Commune, Kinshasa" required />
             </div>
             <div>
-              <Label htmlFor="orgDescription" required>Organization Description</Label>
+              <Label htmlFor="orgMandate" required>Mandate / Mission</Label>
               <Textarea
-                id="orgDescription"
-                rows={3}
+                id="orgMandate"
+                rows={2}
                 required
-                placeholder="Describe your organization's mission and current relief activities..."
+                placeholder="Brief description of your organization's mandate and current operational focus in DRC…"
               />
             </div>
           </div>
@@ -117,8 +113,8 @@ export default function OrganizationOnboardingPage() {
 
         {/* Primary contact */}
         <div>
-          <h3 className="text-sm font-semibold text-gray-300 uppercase tracking-wider mb-4">
-            Primary Contact
+          <h3 className="text-[11px] font-semibold text-gray-500 uppercase tracking-widest mb-4">
+            Designated Focal Point
           </h3>
           <div className="space-y-4">
             <div className="grid grid-cols-2 gap-4">
@@ -133,16 +129,16 @@ export default function OrganizationOnboardingPage() {
             </div>
             <div>
               <Label htmlFor="pTitle">Title / Role</Label>
-              <Input id="pTitle" type="text" placeholder="Executive Director" />
+              <Input id="pTitle" type="text" placeholder="Emergency Response Manager" />
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div>
                 <Label htmlFor="pEmail" required>Email</Label>
-                <Input id="pEmail" type="email" placeholder="maria@org.org" required />
+                <Input id="pEmail" type="email" placeholder="m.santos@org.org" required />
               </div>
               <div>
-                <Label htmlFor="pPhone" required>Phone</Label>
-                <Input id="pPhone" type="tel" placeholder="(510) 555-0300" required />
+                <Label htmlFor="pPhone" required>Phone (24h reachable)</Label>
+                <Input id="pPhone" type="tel" placeholder="+243 99 000 0000" required />
               </div>
             </div>
           </div>
@@ -152,8 +148,8 @@ export default function OrganizationOnboardingPage() {
 
         {/* Services */}
         <div>
-          <h3 className="text-sm font-semibold text-gray-300 uppercase tracking-wider mb-4">
-            Services Provided
+          <h3 className="text-[11px] font-semibold text-gray-500 uppercase tracking-widest mb-4">
+            Areas of Response
           </h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {SERVICE_OPTIONS.map((opt) => (
@@ -171,15 +167,15 @@ export default function OrganizationOnboardingPage() {
 
         <div className="h-px bg-white/8" />
 
-        {/* Capacity */}
+        {/* Operational capacity */}
         <div>
-          <h3 className="text-sm font-semibold text-gray-300 uppercase tracking-wider mb-4">
-            Capacity &amp; Coverage
+          <h3 className="text-[11px] font-semibold text-gray-500 uppercase tracking-widest mb-4">
+            Operational Capacity
           </h3>
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <Label htmlFor="volunteers">Active Volunteers</Label>
-              <Select id="volunteers">
+              <Label htmlFor="fieldStaff">Field Staff</Label>
+              <Select id="fieldStaff">
                 <option value="">Select range</option>
                 <option>1–10</option>
                 <option>11–50</option>
@@ -188,14 +184,14 @@ export default function OrganizationOnboardingPage() {
               </Select>
             </div>
             <div>
-              <Label htmlFor="coverage">Service Area</Label>
+              <Label htmlFor="coverage">Geographic Coverage</Label>
               <Select id="coverage">
-                <option value="">Select area</option>
-                <option>Single neighborhood</option>
-                <option>Single city</option>
-                <option>County-wide</option>
-                <option>Regional (multi-county)</option>
-                <option>Statewide</option>
+                <option value="">Select</option>
+                <option>Single commune</option>
+                <option>Kinshasa city</option>
+                <option>Kinshasa province</option>
+                <option>National</option>
+                <option>Regional / Multi-country</option>
               </Select>
             </div>
           </div>
@@ -203,18 +199,31 @@ export default function OrganizationOnboardingPage() {
 
         <div className="h-px bg-white/8" />
 
-        {/* Verification */}
-        <div className="bg-emerald-500/10 border border-emerald-500/20 rounded-xl p-4">
+        {/* Authorization */}
+        <div className="bg-violet-500/[0.06] border border-violet-500/20 rounded-lg p-4">
           <Checkbox
             id="verify"
-            label="I confirm this information is accurate and I am authorized to represent this organization"
-            description="False submissions will result in immediate removal from the platform"
+            label="I confirm this information is accurate and I am authorized to register this organization in the coordination network"
+            description="Unverified registrations may be removed. OCHA will validate your listing within 4 hours during active operations."
+            checked={verified}
+            onChange={setVerified}
           />
         </div>
 
-        <Button type="submit" variant="primary" size="lg" className="w-full">
-          Submit Organization Application
-        </Button>
+        <button
+          type="submit"
+          disabled={submitting || !verified}
+          className="w-full flex items-center justify-center gap-2 py-3 rounded-lg bg-orange-500/90 hover:bg-orange-500 disabled:opacity-50 disabled:cursor-not-allowed text-white text-[14px] font-semibold transition-all"
+        >
+          {submitting ? (
+            <>
+              <span className="w-4 h-4 rounded-full border-2 border-white/30 border-t-white animate-spin" />
+              Connecting to network…
+            </>
+          ) : (
+            'Register as Response Coordinator'
+          )}
+        </button>
       </form>
     </OnboardingShell>
   );

@@ -11,40 +11,40 @@ interface FilterChipsProps {
 
 export function FilterChips({ active, onChange, counts }: FilterChipsProps) {
   return (
-    <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
+    <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none">
       {FILTER_CATEGORIES.map((cat) => {
         const isActive = active === cat.id;
-        const color = cat.id !== 'all' ? CATEGORY_COLORS[cat.id as ResourceCategory] : undefined;
+        const color = cat.id !== 'all' ? CATEGORY_COLORS[cat.id as ResourceCategory] : '#F97316';
 
         return (
           <button
             key={cat.id}
             onClick={() => onChange(cat.id as ResourceCategory | 'all')}
             className={clsx(
-              'flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-all duration-150 border',
+              'flex items-center gap-1.5 px-2.5 py-1 rounded text-[11px] font-semibold uppercase tracking-wide whitespace-nowrap transition-all duration-150 border',
               isActive
-                ? 'text-white shadow-md'
-                : 'bg-white/5 text-gray-400 border-white/10 hover:bg-white/10 hover:text-white'
+                ? 'text-white'
+                : 'bg-transparent text-gray-500 border-white/8 hover:border-white/15 hover:text-gray-300'
             )}
             style={
               isActive
                 ? {
-                    backgroundColor: color ? `${color}25` : '#F97316' + '25',
-                    borderColor: color ? `${color}60` : '#F97316' + '60',
-                    color: color || '#F97316',
+                    backgroundColor: `${color}18`,
+                    borderColor: `${color}50`,
+                    color: color,
                   }
                 : undefined
             }
           >
-            <span>{cat.emoji}</span>
+            {isActive && (
+              <span
+                className="w-1.5 h-1.5 rounded-full shrink-0"
+                style={{ backgroundColor: color }}
+              />
+            )}
             <span>{cat.label}</span>
             {counts && counts[cat.id] !== undefined && (
-              <span
-                className={clsx(
-                  'text-[10px] px-1.5 py-0.5 rounded-full',
-                  isActive ? 'bg-white/20' : 'bg-white/10'
-                )}
-              >
+              <span className={clsx('text-[10px] tabular-nums', isActive ? 'opacity-70' : 'opacity-40')}>
                 {counts[cat.id]}
               </span>
             )}

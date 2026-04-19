@@ -13,8 +13,8 @@ import { Resource, CATEGORY_COLORS, FILTER_CATEGORIES, ResourceCategory } from '
 
 const API_KEY = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY ?? '';
 
-// Bay Area center
-const DEFAULT_CENTER = { lat: 37.9101, lng: -122.3308 };
+// Kinshasa, DRC
+const DEFAULT_CENTER = { lat: -4.4012, lng: 15.3700 };
 const DEFAULT_ZOOM = 13;
 
 // Dark map style — applied via the styles array (no Cloud Console map ID needed)

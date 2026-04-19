@@ -1,22 +1,23 @@
 'use client';
 
 import { useState } from 'react';
-import { User, CheckCircle } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { Users } from 'lucide-react';
 import { OnboardingShell } from '@/components/ui/OnboardingShell';
 import { Label, Input, Select, Textarea, Checkbox } from '@/components/ui/FormField';
-import { Button } from '@/components/ui/Button';
 
 const SKILL_OPTIONS = [
-  { id: 'first-aid', label: 'First Aid / CPR', description: 'Certified or trained in first aid' },
-  { id: 'translation', label: 'Translation', description: 'Fluent in 2+ languages' },
-  { id: 'driving', label: 'Driving / Transport', description: 'Can drive people or supplies' },
-  { id: 'cooking', label: 'Food Preparation', description: 'Can help prepare or distribute meals' },
-  { id: 'medical', label: 'Medical Professional', description: 'Doctor, nurse, or paramedic' },
-  { id: 'coordination', label: 'Logistics / Coordination', description: 'Experience with organizing relief efforts' },
+  { id: 'first-aid',    label: 'First Aid / CPR',          description: 'Certified or trained in first aid' },
+  { id: 'translation',  label: 'Translation',              description: 'Fluent in two or more languages' },
+  { id: 'driving',      label: 'Driving / Transport',      description: 'Can move people or supplies' },
+  { id: 'cooking',      label: 'Food Preparation',         description: 'Can help prepare or distribute meals' },
+  { id: 'medical',      label: 'Medical Professional',     description: 'Doctor, nurse, or paramedic' },
+  { id: 'coordination', label: 'Logistics / Coordination', description: 'Experience organizing relief efforts' },
 ];
 
-export default function CitizenOnboardingPage() {
-  const [submitted, setSubmitted] = useState(false);
+export default function CommunityMemberPage() {
+  const router = useRouter();
+  const [submitting, setSubmitting] = useState(false);
   const [skills, setSkills] = useState<Set<string>>(new Set());
 
   const toggleSkill = (id: string) => {
@@ -27,44 +28,26 @@ export default function CitizenOnboardingPage() {
     });
   };
 
-  if (submitted) {
-    return (
-      <div className="flex-1 overflow-y-auto flex items-center justify-center px-6">
-        <div className="text-center max-w-md">
-          <div className="w-16 h-16 rounded-full bg-emerald-500/20 flex items-center justify-center mx-auto mb-4">
-            <CheckCircle className="w-8 h-8 text-emerald-400" />
-          </div>
-          <h2 className="text-2xl font-bold text-white mb-2">You&apos;re registered!</h2>
-          <p className="text-gray-400 text-sm leading-relaxed">
-            Thanks for signing up as a volunteer. Our team will review your profile and match you
-            with nearby needs. You&apos;ll receive an email confirmation shortly.
-          </p>
-          <Button variant="primary" className="mt-6" onClick={() => (window.location.href = '/')}>
-            Back to Map
-          </Button>
-        </div>
-      </div>
-    );
-  }
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSubmitting(true);
+    // Simulate network round-trip
+    await new Promise((r) => setTimeout(r, 800));
+    router.push('/?role=community');
+  };
 
   return (
     <OnboardingShell
-      title="Citizen Volunteer Registration"
-      subtitle="Tell us about yourself so we can match you with the right volunteer opportunities near you."
-      icon={<User className="w-7 h-7" />}
-      iconColor="#3B82F6"
-      iconBg="#3B82F620"
+      title="Community Member"
+      subtitle="Register to receive real-time access to verified relief sites, safety updates, and resource availability in your area."
+      icon={<Users className="w-7 h-7" />}
+      iconColor="#4F87FF"
+      iconBg="#4F87FF20"
     >
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          setSubmitted(true);
-        }}
-        className="space-y-6"
-      >
+      <form onSubmit={handleSubmit} className="space-y-6">
         {/* Personal info */}
         <div>
-          <h3 className="text-sm font-semibold text-gray-300 uppercase tracking-wider mb-4">
+          <h3 className="text-[11px] font-semibold text-gray-500 uppercase tracking-widest mb-4">
             Personal Information
           </h3>
           <div className="grid grid-cols-2 gap-4">
@@ -83,42 +66,40 @@ export default function CitizenOnboardingPage() {
           </div>
           <div className="mt-4">
             <Label htmlFor="phone">Phone Number</Label>
-            <Input id="phone" type="tel" placeholder="(510) 555-0100" />
+            <Input id="phone" type="tel" placeholder="+243 81 000 0000" />
           </div>
           <div className="mt-4">
-            <Label htmlFor="zip" required>ZIP Code</Label>
-            <Input id="zip" type="text" placeholder="94804" maxLength={5} required />
+            <Label htmlFor="area" required>Neighborhood / Commune</Label>
+            <Input id="area" type="text" placeholder="e.g. Kimbanseke, Masina, Ndjili" required />
           </div>
         </div>
 
         <div className="h-px bg-white/8" />
 
-        {/* Availability */}
+        {/* Situation */}
         <div>
-          <h3 className="text-sm font-semibold text-gray-300 uppercase tracking-wider mb-4">
-            Availability
+          <h3 className="text-[11px] font-semibold text-gray-500 uppercase tracking-widest mb-4">
+            Your Situation
           </h3>
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <Label htmlFor="availability" required>When can you help?</Label>
-              <Select id="availability" required>
-                <option value="">Select availability</option>
-                <option>Weekday daytime</option>
-                <option>Weekday evenings</option>
-                <option>Weekends</option>
-                <option>Flexible / On-call</option>
-                <option>Nights only</option>
+              <Label htmlFor="situation" required>Current Status</Label>
+              <Select id="situation" required>
+                <option value="">Select</option>
+                <option>Displaced — seeking shelter</option>
+                <option>Sheltered — need supplies</option>
+                <option>Safe — available to help</option>
+                <option>Prefer not to say</option>
               </Select>
             </div>
             <div>
-              <Label htmlFor="hours">Hours per week</Label>
-              <Select id="hours">
-                <option value="">Select hours</option>
-                <option>1–5 hours</option>
-                <option>5–10 hours</option>
-                <option>10–20 hours</option>
-                <option>20+ hours</option>
-                <option>As needed</option>
+              <Label htmlFor="household">Household Size</Label>
+              <Select id="household">
+                <option value="">Select</option>
+                <option>1 person</option>
+                <option>2–4 people</option>
+                <option>5–10 people</option>
+                <option>10+ people</option>
               </Select>
             </div>
           </div>
@@ -128,8 +109,8 @@ export default function CitizenOnboardingPage() {
 
         {/* Skills */}
         <div>
-          <h3 className="text-sm font-semibold text-gray-300 uppercase tracking-wider mb-4">
-            Skills &amp; Capabilities
+          <h3 className="text-[11px] font-semibold text-gray-500 uppercase tracking-widest mb-4">
+            Skills Available to Contribute
           </h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {SKILL_OPTIONS.map((skill) => (
@@ -147,22 +128,29 @@ export default function CitizenOnboardingPage() {
 
         <div className="h-px bg-white/8" />
 
-        {/* Additional info */}
         <div>
-          <h3 className="text-sm font-semibold text-gray-300 uppercase tracking-wider mb-4">
-            Additional Notes
-          </h3>
-          <Label htmlFor="notes">Anything else we should know?</Label>
+          <Label htmlFor="notes">Additional Context</Label>
           <Textarea
             id="notes"
             rows={3}
-            placeholder="E.g., I have a truck for hauling supplies, I speak Cantonese, I'm a licensed nurse..."
+            placeholder="Anything relevant — languages spoken, specific needs, mobility constraints..."
           />
         </div>
 
-        <Button type="submit" variant="primary" size="lg" className="w-full">
-          Register as Volunteer
-        </Button>
+        <button
+          type="submit"
+          disabled={submitting}
+          className="w-full flex items-center justify-center gap-2 py-3 rounded-lg bg-orange-500/90 hover:bg-orange-500 disabled:opacity-60 disabled:cursor-not-allowed text-white text-[14px] font-semibold transition-all"
+        >
+          {submitting ? (
+            <>
+              <span className="w-4 h-4 rounded-full border-2 border-white/30 border-t-white animate-spin" />
+              Connecting…
+            </>
+          ) : (
+            'Register as Community Member'
+          )}
+        </button>
       </form>
     </OnboardingShell>
   );

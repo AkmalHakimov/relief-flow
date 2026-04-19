@@ -1,147 +1,168 @@
 import Link from 'next/link';
-import { User, Building2, Heart, ArrowRight, Shield, Clock, MapPin } from 'lucide-react';
+import { Users, Package, Radio, ArrowRight, Shield, MapPin, Activity } from 'lucide-react';
 
 const JOIN_OPTIONS = [
   {
     href: '/join/citizen',
-    icon: User,
-    title: 'Citizen Volunteer',
-    tagline: 'Help your community directly',
+    icon: Users,
+    title: 'Community Member',
+    tagline: 'Access verified relief resources near you',
     description:
-      'Sign up as an individual to volunteer at shelters, distribute supplies, assist with logistics, or donate resources to those in need.',
-    benefits: ['Flexible scheduling', 'Match with nearby needs', 'Track your impact'],
-    color: '#3B82F6',
-    bg: '#3B82F615',
-    border: '#3B82F630',
-    cta: 'Sign up as Citizen',
+      'Register to receive real-time information on nearby shelters, food distribution, medical care, and water points. Optionally list skills you can contribute.',
+    benefits: [
+      'Live map of verified relief sites',
+      'Proximity-sorted resource list',
+      'Safety and movement updates',
+    ],
+    color: '#4F87FF',
+    bg: '#4F87FF0d',
+    border: '#4F87FF25',
+    cta: 'Register as Community Member',
   },
   {
     href: '/join/business',
-    icon: Building2,
-    title: 'Business Partner',
-    tagline: 'Mobilize your resources',
+    icon: Package,
+    title: 'Resource Provider',
+    tagline: "List your organization's available resources",
     description:
-      'Register your business to donate supplies, offer space, provide services, or coordinate with relief teams for large-scale impact.',
-    benefits: ['Tax-deductible donations', 'Verified partner badge', 'Coordinated logistics'],
-    color: '#F59E0B',
-    bg: '#F59E0B15',
-    border: '#F59E0B30',
-    cta: 'Register Business',
+      'Register to make your supplies, space, vehicles, or services visible to response coordinators and field teams operating in the affected area.',
+    benefits: [
+      'Appear on the coordination map',
+      'Manage capacity and availability',
+      'Direct contact from field coordinators',
+    ],
+    color: '#F5A524',
+    bg: '#F5A5240d',
+    border: '#F5A52425',
+    cta: 'Register as Resource Provider',
   },
   {
     href: '/join/organization',
-    icon: Heart,
-    title: 'Relief Organization',
-    tagline: 'Coordinate at scale',
+    icon: Radio,
+    title: 'Response Coordinator',
+    tagline: 'Connect to the coordination network',
     description:
-      'Onboard your nonprofit, government agency, or relief organization to list resources, manage volunteers, and coordinate response efforts.',
-    benefits: ['Resource management dashboard', 'Volunteer coordination', 'Official verified listing'],
-    color: '#10B981',
-    bg: '#10B98115',
-    border: '#10B98130',
-    cta: 'Onboard Organization',
+      'Onboard your UN agency, NGO, or government entity to monitor field conditions, review incoming needs, direct resources, and coordinate with other responders.',
+    benefits: [
+      'Full operational map access',
+      'Incoming needs dashboard',
+      'Provider and incident monitoring',
+    ],
+    color: '#A78BFA',
+    bg: '#A78BFA0d',
+    border: '#A78BFA25',
+    cta: 'Register as Response Coordinator',
   },
 ];
 
-const IMPACT_STATS = [
-  { value: '4,200+', label: 'Volunteers active', icon: User },
-  { value: '280', label: 'Resources listed', icon: MapPin },
-  { value: '18,000+', label: 'People helped', icon: Heart },
-  { value: '24/7', label: 'Real-time updates', icon: Clock },
+const NETWORK_STATS = [
+  { value: '8',     label: 'Active sites · Kinshasa East', icon: MapPin },
+  { value: '12',    label: 'Verified providers online',    icon: Package },
+  { value: '2,100', label: 'People reached today',         icon: Users },
+  { value: '24/7',  label: 'Live coordination network',    icon: Activity },
 ];
 
 export default function JoinPage() {
   return (
-    <div className="flex-1 overflow-y-auto">
+    <div className="flex-1 overflow-y-auto bg-[#0d0f18]">
       {/* Hero */}
-      <div className="relative bg-gradient-to-b from-[#1a1d2e] to-[#0f1117] border-b border-white/8">
-        <div className="max-w-4xl mx-auto px-6 py-16 text-center">
-          <div className="inline-flex items-center gap-2 bg-orange-500/15 border border-orange-500/30 text-orange-400 text-xs font-semibold px-3 py-1.5 rounded-full mb-6">
-            <Shield className="w-3.5 h-3.5" />
-            Community Response Network
+      <div className="border-b border-white/[0.06]">
+        <div className="max-w-4xl mx-auto px-6 py-14 text-center">
+          <div className="inline-flex items-center gap-2 bg-orange-500/10 border border-orange-500/20 text-orange-400 text-[11px] font-semibold px-3 py-1.5 rounded-md uppercase tracking-widest mb-6">
+            <Shield className="w-3 h-3" />
+            Humanitarian Coordination Platform
           </div>
-          <h1 className="text-4xl md:text-5xl font-bold text-white mb-4 leading-tight">
-            Help when it matters most
+          <h1 className="text-[32px] md:text-[40px] font-bold text-white mb-3 leading-tight tracking-tight">
+            Connect to the relief network
           </h1>
-          <p className="text-lg text-gray-400 max-w-2xl mx-auto leading-relaxed">
-            Join thousands of volunteers, businesses, and organizations working together to provide
-            emergency relief. Choose how you want to contribute.
+          <p className="text-[15px] text-gray-500 max-w-xl mx-auto leading-relaxed">
+            ReliefMap links community members, resource providers, and response coordinators into a single operational picture. Select your role to get started.
           </p>
         </div>
       </div>
 
-      {/* Impact stats */}
-      <div className="bg-[#12141c] border-b border-white/8">
-        <div className="max-w-4xl mx-auto px-6 py-8">
+      {/* Network stats */}
+      <div className="border-b border-white/[0.06] bg-white/[0.015]">
+        <div className="max-w-4xl mx-auto px-6 py-5">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            {IMPACT_STATS.map((stat) => (
+            {NETWORK_STATS.map((stat) => (
               <div key={stat.label} className="text-center">
-                <div className="text-2xl font-bold text-white">{stat.value}</div>
-                <div className="text-xs text-gray-400 mt-1">{stat.label}</div>
+                <div className="text-[22px] font-bold text-white tabular-nums">{stat.value}</div>
+                <div className="text-[11px] text-gray-600 mt-0.5">{stat.label}</div>
               </div>
             ))}
           </div>
         </div>
       </div>
 
-      {/* Join options */}
+      {/* Role cards */}
       <div className="max-w-5xl mx-auto px-6 py-12">
-        <div className="grid md:grid-cols-3 gap-6">
+        <div className="grid md:grid-cols-3 gap-5">
           {JOIN_OPTIONS.map((opt) => {
             const Icon = opt.icon;
             return (
               <Link
                 key={opt.href}
                 href={opt.href}
-                className="group flex flex-col rounded-2xl border p-6 transition-all duration-200 hover:border-white/20 hover:shadow-xl"
-                style={{
-                  backgroundColor: opt.bg,
-                  borderColor: opt.border,
-                }}
+                className="group flex flex-col rounded-xl border transition-all duration-200 hover:border-white/15 hover:shadow-2xl hover:shadow-black/30 overflow-hidden"
+                style={{ backgroundColor: opt.bg, borderColor: opt.border }}
               >
-                <div
-                  className="w-12 h-12 rounded-xl flex items-center justify-center mb-4"
-                  style={{ backgroundColor: `${opt.color}20`, border: `1px solid ${opt.color}40` }}
-                >
-                  <Icon className="w-6 h-6" style={{ color: opt.color }} />
-                </div>
+                {/* Top accent */}
+                <div className="h-[2px]" style={{ backgroundColor: `${opt.color}60` }} />
 
-                <h2 className="text-xl font-bold text-white mb-1">{opt.title}</h2>
-                <p className="text-sm font-medium mb-3" style={{ color: opt.color }}>
-                  {opt.tagline}
-                </p>
-                <p className="text-sm text-gray-400 leading-relaxed flex-1">{opt.description}</p>
+                <div className="p-5 flex flex-col flex-1">
+                  <div
+                    className="w-10 h-10 rounded-lg flex items-center justify-center mb-4 shrink-0"
+                    style={{ backgroundColor: `${opt.color}15`, border: `1px solid ${opt.color}30` }}
+                  >
+                    <Icon className="w-5 h-5" style={{ color: opt.color }} />
+                  </div>
 
-                <ul className="mt-4 mb-6 space-y-2">
-                  {opt.benefits.map((b) => (
-                    <li key={b} className="flex items-center gap-2 text-sm text-gray-300">
-                      <span
-                        className="w-1.5 h-1.5 rounded-full shrink-0"
-                        style={{ backgroundColor: opt.color }}
-                      />
-                      {b}
-                    </li>
-                  ))}
-                </ul>
+                  <p
+                    className="text-[10px] font-bold uppercase tracking-widest mb-1"
+                    style={{ color: `${opt.color}99` }}
+                  >
+                    {opt.title}
+                  </p>
+                  <h2 className="text-[15px] font-semibold text-white leading-snug mb-2">
+                    {opt.tagline}
+                  </h2>
+                  <p className="text-[13px] text-gray-500 leading-relaxed flex-1">
+                    {opt.description}
+                  </p>
 
-                <div
-                  className="flex items-center justify-center gap-2 w-full py-2.5 rounded-xl text-sm font-semibold transition-all group-hover:gap-3"
-                  style={{
-                    backgroundColor: `${opt.color}20`,
-                    color: opt.color,
-                    border: `1px solid ${opt.color}40`,
-                  }}
-                >
-                  {opt.cta}
-                  <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
+                  <ul className="mt-4 mb-5 space-y-1.5">
+                    {opt.benefits.map((b) => (
+                      <li key={b} className="flex items-center gap-2 text-[12px] text-gray-400">
+                        <span
+                          className="w-1 h-1 rounded-full shrink-0"
+                          style={{ backgroundColor: opt.color }}
+                        />
+                        {b}
+                      </li>
+                    ))}
+                  </ul>
+
+                  <div
+                    className="flex items-center justify-center gap-2 w-full py-2 rounded-lg text-[12px] font-semibold transition-all group-hover:gap-3"
+                    style={{
+                      backgroundColor: `${opt.color}15`,
+                      color: opt.color,
+                      border: `1px solid ${opt.color}30`,
+                    }}
+                  >
+                    {opt.cta}
+                    <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
+                  </div>
                 </div>
               </Link>
             );
           })}
         </div>
 
-        <p className="text-center text-xs text-gray-600 mt-8">
-          All submissions are reviewed by our team within 24 hours. For immediate assistance call 211.
+        <p className="text-center text-[11px] text-gray-700 mt-8">
+          All registrations are reviewed within 2 hours during active emergencies. ·{' '}
+          OCHA DRC Duty Officer: +243 99 700 0000
         </p>
       </div>
     </div>
